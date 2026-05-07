@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Music Player</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #f4f4f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: 'Syne', sans-serif;
+    }
+    :root {
+      --accent: #1D9E75;
+      --accent-dark: #085041;
+      --accent-light: #E1F5EE;
+      --bg: #ffffff;
+      --bg2: #f8f8f6;
+      --border: rgba(0,0,0,0.1);
+      --text: #1a1a1a;
+      --muted: #888;
+    }
+    .player {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.07);
+    }
+    .now-label {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-family: 'DM Mono', monospace;
+      margin-bottom: 1rem;
+    }
+    .waveform {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 48px;
+      margin-bottom: 1.25rem;
+    }
+    .bar {
+      flex: 1;
+      background: #ddd;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .bar.played { background: var(--accent); }
+    .bar.current { background: var(--accent); animation: pulse 0.6s ease-in-out infinite alternate; }
+    @keyframes pulse { from { opacity: 0.6; } to { opacity: 1; } }
+    .track-info { margin-bottom: 1.25rem; }
+    .track-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-artist {
+      font-size: 13px;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      margin-top: 3px;
+    }
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+    .time { font-size: 12px; font-family: 'DM Mono', monospace; color: var(--muted); min-width: 36px; }
+    .time.right { text-align: right; }
+    input[type=range] {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 3px;
+      border-radius: 2px;
+      background: #ddd;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 1.5rem;
+    }
+    .btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 6px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s, background 0.15s;
+    }
+    .btn:hover { color: var(--text); background: var(--bg2); }
+    .play-btn {
+      width: 52px; height: 52px;
+      background: var(--accent);
+      color: #fff !important;
+      border-radius: 50%;
+    }
+    .play-btn:hover { background: var(--accent-dark) !important; }
+    .playlist { border-top: 0.5px solid var(--border); padding-top: 1rem; }
+    .playlist-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .playlist-item:hover { background: var(--bg2); }
+    .playlist-item.active { background: var(--accent-light); }
+    .track-num {
+      font-size: 12px;
+      font-family: 'DM Mono', monospace;
+      color: var(--muted);
+      width: 20px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .playlist-item.active .track-num { color: var(--accent); }
+    .p-meta { flex: 1; min-width: 0; }
+    .p-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .playlist-item.active .p-title { color: var(--accent-dark); }
+    .p-artist { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  </style>
+</head>
+<body>
+<div class="player">
+  <div class="now-label">Now playing</div>
+  <div class="waveform" id="waveform"></div>
+  <div class="track-info">
+    <div class="track-title" id="trackTitle">Rosa</div>
+    <div class="track-artist" id="trackArtist">Bruce Melodie</div>
+  </div>
+  <div class="progress-row">
+    <span class="time" id="currentTime">0:00</span>
+    <input type="range" id="progressBar" min="0" max="100" value="0" step="0.1"/>
+    <span class="time right" id="totalTime">0:00</span>
+  </div>
+  <div class="controls">
+    <button class="btn" id="prevBtn">
+      <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+    </button>
+    <button class="btn play-btn" id="playBtn">
+      <svg id="playIcon" width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <button class="btn" id="nextBtn">
+      <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zm2-8.14L11.03 12 8 14.14V9.86zM16 6h2v12h-2z"/></svg>
+    </button>
+  </div>
+  <div class="playlist" id="playlist"></div>
+</div>
+
+<!-- 
+  IMPORTANT: Make sure your .mp3 files are in the SAME FOLDER as this HTML file.
+-->
+<audio id="audioPlayer"></audio>
+
+<script>
+  const tracks = [
+    { title: "Rosa", artist: "Bruce Melodie", src: "Bruce Melodie - Rosa (Official Audio).mp3" },
+    { title: "Egwu", artist: "Chiké & Mohbad", src: "Chiké & Mohbad - Egwu (Official Video).mp3" },
+    { title: "Mockingbird", artist: "Eminem", src: "Eminem - Mockingbird [Official Music Video].mp3" },
+    { title: "Haje Gushya", artist: "Kenny Sol", src: "KENNY SOL-HAJE GUSHYA[OFFICIAL VIDEO].mp3" }
+  ];
+
+  let currentIdx = 0, isPlaying = false;
+  const audio = document.getElementById('audioPlayer');
+  const playBtn = document.getElementById('playBtn');
+  const playIcon = document.getElementById('playIcon');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const progressBar = document.getElementById('progressBar');
+  const currentTimeEl = document.getElementById('currentTime');
+  const totalTimeEl = document.getElementById('totalTime');
+  const trackTitle = document.getElementById('trackTitle');
+  const trackArtist = document.getElementById('trackArtist');
+  const waveformEl = document.getElementById('waveform');
+  const playlistEl = document.getElementById('playlist');
+
+  const BARS = 40;
+  const heights = Array.from({length: BARS}, () => Math.floor(Math.random() * 70) + 20);
+  waveformEl.innerHTML = heights.map((h, i) => `<div class="bar" id="bar${i}" style="height:${h}%"></div>`).join('');
+  waveformEl.querySelectorAll('.bar').forEach((b, i) => {
+    b.addEventListener('click', () => {
+      if (audio.duration) audio.currentTime = (i / BARS) * audio.duration;
+    });
+  });
+
+  function fmt(s) {
+    if (!s || isNaN(s) || !isFinite(s)) return '0:00';
+    const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+    return m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  function updateWaveform() {
+    const pct = audio.duration ? audio.currentTime / audio.duration : 0;
+    const played = Math.floor(pct * BARS);
+    for (let i = 0; i < BARS; i++) {
+      const b = document.getElementById('bar' + i);
+      if (b) b.className = 'bar' + (i < played ? ' played' : i === played ? ' current' : '');
+    }
+  }
+
+  function loadTrack(idx) {
+    currentIdx = idx;
+    const t = tracks[idx];
+    trackTitle.textContent = t.title;
+    trackArtist.textContent = t.artist;
+    audio.src = t.src;
+    audio.load();
+    renderPlaylist();
+    updateWaveform();
+  }
+
+  function setPlayIcon(playing) {
+    playIcon.innerHTML = playing
+      ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'
+      : '<path d="M8 5v14l11-7z"/>';
+  }
+
+  function renderPlaylist() {
+    playlistEl.innerHTML = tracks.map((t, i) => `
+      <div class="playlist-item${i === currentIdx ? ' active' : ''}" data-idx="${i}">
+        <span class="track-num">${i === currentIdx && isPlaying ? '▶' : i + 1}</span>
+        <div class="p-meta">
+          <div class="p-title">${t.title}</div>
+          <div class="p-artist">${t.artist}</div>
+        </div>
+      </div>
+    `).join('');
+    playlistEl.querySelectorAll('.playlist-item').forEach(el => {
+      el.addEventListener('click', () => {
+        loadTrack(+el.dataset.idx);
+        audio.play();
+        isPlaying = true;
+        setPlayIcon(true);
+        renderPlaylist();
+      });
+    });
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (isPlaying) { audio.pause(); isPlaying = false; }
+    else { audio.play(); isPlaying = true; }
+    setPlayIcon(isPlaying);
+    renderPlaylist();
+  });
+
+  prevBtn.addEventListener('click', () => {
+    loadTrack((currentIdx - 1 + tracks.length) % tracks.length);
+    if (isPlaying) audio.play();
+  });
+
+  nextBtn.addEventListener('click', () => {
+    loadTrack((currentIdx + 1) % tracks.length);
+    if (isPlaying) audio.play();
+  });
+
+  audio.addEventListener('timeupdate', () => {
+    const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+    progressBar.value = pct;
+    currentTimeEl.textContent = fmt(audio.currentTime);
+    totalTimeEl.textContent = fmt(audio.duration);
+    updateWaveform();
+  });
+
+  audio.addEventListener('ended', () => {
+    loadTrack((currentIdx + 1) % tracks.length);
+    audio.play();
+    isPlaying = true;
+    setPlayIcon(true);
+    renderPlaylist();
+  });
+
+  progressBar.addEventListener('input', () => {
+    if (audio.duration) audio.currentTime = (progressBar.value / 100) * audio.duration;
+  });
+
+  loadTrack(0);
+</script>
+</body>
+</html>

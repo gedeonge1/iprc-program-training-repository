@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>registration form</title>
+    <style>
+     
+    
+    table {
+        border-collapse: collapse;
+        width: 50%;
+        margin: auto;
+    }
+    table, td, th{
+        border: 1px solid white;
+        padding: 10px;
+        font-size: small;
+    }
+    th{
+        color: white;
+        text-align: start;
+        background-color: rgb(74, 7, 74);
+    }
+    
+    tbody tr:nth-child(2n+1){
+        background-color: rgb(226, 182, 226);
+    }
+    
+    </style>
+
+</head>
+<body>
+    <h1>REGISTRATION FORM</h1>
+
+    <form action="" method="post">
+        <!---->
+        <label for="fullName">Full Name:</label>
+        <input type="text" id="fullName" name="fullName" placeholder="Kalisa John" minlength="5">
+        <br>
+        <label for="idPassport">ID/Passport:</label>
+        <input type="text" id="idPassport" name="idPassport"  placeholder="A1234567">
+        <br>
+        <label for="address">Physical Adrress:</label>
+        <input type="text" id="address" name="address" placeholder="KN002st">
+        <br>
+        <label for="postalAddress">Postal Address:</label>
+        <input type="text" id="postalAddress" name="postalAddress" placeholder="P.O. Box 1234">
+        <br>
+        <label for="phoneNumber">Phone Number:</label>
+        <input type="tel" id="phoneNumber" name="phoneNumber" placeholder="0788123456">
+        <br>
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" placeholder="johnkalisa@gmail.com" required>
+        <br>
+        <label for="linkedIn">Linkedin</label>
+        <input type="url" id="linkedIn" name="linkedIn" placeholder="Linkedin profile link">
+        <br>
+        <label>Sex:</label>
+        <input type="radio" id="male" name="sex" value="male" required>
+        <label for="male">Male</label>
+        <input type="radio" id="female" name="sex" value="female" required>
+        <label for="female">Female</label>
+        <br>
+
+        <label for="birthDate"> Date Of Birth</label>
+        <input type="date" name="birthDate" id="birthDate" required>
+        <br>
+
+        <label for="nationality">Nationality:</label>
+        <select id="nationality" name="nationality" required>
+            <option value="">--select--</option>
+            <option value="rwanda">Rwanda</option>
+            <option value="uganda">Uganda</option>
+            <option value="drc">DRC</option>
+            <option value="burundi">burundi</option>
+            <option value="tanzania">Tanzania</option>
+        </select>
+        <br>
+        
+        <label>Employed?: </label>
+        <input type="radio" id="yes" name="Employed?" value="yes" required>
+        <label for="yes">Yes</label> 
+        <input type="radio" id="no" name="Employed?" value="no" required>
+        <label for="no">No</label>
+        <br>
+
+        <label for="occupation">Occupation(if applicable):</label>
+        <input type="text" id="occupation" name="occupation">
+        <br>
+        <label for="employer">Employer's name(if applicable)</label>
+        <input type="text" id="employer" name="occupation" required>
+        <br>
+
+        <label for="motivationMessage">Motivation Message</label>
+        <textarea name="motivationMessage" id="motivationMessage" minlength="200" maxlength="400"></textarea>
+        <br>
+
+        <input type="submit" id="" name="">
+
+    </form>
+    
+    <table>
+        <thead>
+            <tr>
+                <th >Name</th>
+                <th>Age</th>
+                <th >Classes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+               <td>ishimwe</td>
+                <td>Alfred</td>
+                 <td>16</td>    
+            </tr>
+            <tr>
+                <td>ishimwe</td>
+                 <td>Alfred</td>
+                  <td>16</td>    
+             </tr>
+             <tr>
+                <td>ishimwe</td>
+                 <td>Alfred</td>
+                  <td>16</td>    
+             </tr>
+             <tr>
+                <td>ishimwe</td>
+                 <td>Alfred</td>
+                  <td>16</td>    
+             </tr>
+        </tbody>
+    </table>
+</body>
+</html>

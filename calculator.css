@@ -1,0 +1,100 @@
+
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    background-color: black;
+    
+}
+
+h1{
+    color: darkgray;
+}
+/* Main layout (vertical split) */
+.calculator {
+    width: 320px;
+    height: 80vh;
+    display: flex;
+    flex-direction: column;
+    border:1px solid black;
+    box-shadow: 1px 1px 7px 3px rgb(64, 117, 121);
+}
+
+
+.displaySection{
+    flex-grow: 0.4;
+    display: flex;
+    flex-direction: column;
+}
+#currentNumber{
+    flex-grow: 1;
+}
+#previousNumber{
+    flex-grow: 1;
+    border-bottom: 1px dotted black;
+}
+
+.allButtonSection{
+    flex-grow: 1;
+    display: flex;
+   
+}
+.numberSection{
+    flex-basis: 70%;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.numbers, .decimal,.result{
+    flex-basis: 33.33%;
+}
+
+
+.operatorSection{
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    
+}
+
+.operator,.clear{
+    flex-grow: 1;
+}
+
+button{
+    border: none;
+    font-size: 25px;
+}
+
+button{
+    background-color: rgb(167, 200, 142);
+    color: black;
+}
+.numbers, .decimal{
+    background-color: lightskyblue;
+    
+}
+
+button:hover{
+    opacity: 0.8;
+    cursor: pointer;
+}
+
+input{
+    border: none;
+    background-color: rgb(187, 221, 196);
+}
+input:focus{
+    outline: none;
+    text-align: right;
+    border: 1px dotted ;
+}
+
+input::placeholder{
+    color: black;
+    text-align: right;
+}
